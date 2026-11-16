@@ -12,8 +12,8 @@ dist
 build
 coverage
 
-# Environment
-#.env
+# Environment（含 secret，不能進 build context）
+.env
 .env.production
 .env.development
 env
@@ -35,4 +35,4 @@ Thumbs.db
 .gitignore
 
 # Cloud
-gcs-key.json
+gcs-key*.json

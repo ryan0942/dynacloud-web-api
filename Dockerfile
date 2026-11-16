@@ -1,10 +1,9 @@
 # Build stage
-FROM node:22.23.4-alpine AS builder
+FROM node:22.23.5-alpine AS builder
 
 WORKDIR /app
 
-COPY .env .env
-
+# 不複製 .env：設定全部在執行時由 compose 的 environment 提供，image 裡不放任何 secret
 # Copy dependency definitions
 COPY package*.json ./
 COPY prisma ./prisma/
@@ -23,12 +22,11 @@ RUN npx prisma generate
 RUN npm run build
 
 # Production stage
-FROM node:22.23.4-alpine AS runner
+FROM node:22.23.5-alpine AS runner
 
 WORKDIR /app
 
 # Copy dependency definitions to install only production dependencies
-COPY --from=builder /app/.env ./
 COPY package*.json ./
 COPY prisma ./prisma/
 COPY tsconfig*.json ./
