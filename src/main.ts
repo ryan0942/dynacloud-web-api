@@ -93,6 +93,23 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // Swagger 預設關閉，避免 production 公開 API 文件；本機、staging 設 SWAGGER_ENABLED=true 才開啟
+  const swaggerEnabled = process.env.SWAGGER_ENABLED === 'true';
+  if (swaggerEnabled) {
+    setupSwagger(app);
+  }
+
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
+
+  console.log(`Application is running on: http://localhost:${port}`);
+  if (swaggerEnabled) {
+    console.log(`Swagger docs available at: http://localhost:${port}/api-docs`);
+  }
+}
+
+// Swagger UI（/api-docs）與各分組的 JSON 端點（/api-docs-<分組>-json）
+function setupSwagger(app: NestExpressApplication) {
   // 基礎配置
   const config = new DocumentBuilder()
     .setTitle('雲動力形象官網 API')
@@ -191,10 +208,6 @@ async function bootstrap() {
       persistAuthorization: true,
     },
   });
-
-  await app.listen(process.env.PORT || 3000);
-
-  console.log(`Application is running on: http://localhost:${process.env.PORT || 3000}`);
-  console.log(`Swagger docs available at: http://localhost:${process.env.PORT || 3000}/api-docs`);
 }
+
 bootstrap();

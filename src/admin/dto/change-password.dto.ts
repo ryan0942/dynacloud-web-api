@@ -12,19 +12,17 @@ export class ChangePasswordDto {
   @ApiProperty({
     description: '新密碼',
     example: 'newPassword123',
-    minLength: 6,
+    minLength: 12,
   })
   @IsString()
-  @MinLength(6)
+  @MinLength(12, { message: '新密碼至少需要 12 個字元' })
   newPassword: string;
 
   @ApiProperty({
-    description: '確認新密碼',
+    description: '確認新密碼（必須和新密碼相同，長度由 newPassword 檢查）',
     example: 'newPassword123',
-    minLength: 6,
   })
   @IsString()
-  @MinLength(6)
   confirmPassword: string;
 }
 
