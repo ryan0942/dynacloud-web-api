@@ -103,7 +103,7 @@ export class BlogController {
   @ApiQuery({
     name: 'limit',
     required: false,
-    description: '每頁數量（默認 25）',
+    description: '每頁數量（預設 25，最多 100）',
   })
   @ApiQuery({
     name: 'categoryId',
@@ -154,7 +154,7 @@ export class BlogController {
   @ApiQuery({
     name: 'limit',
     required: false,
-    description: '每頁數量（默認 25）',
+    description: '每頁數量（預設 25，最多 100）',
   })
   @ApiQuery({
     name: 'categoryId',
@@ -177,6 +177,26 @@ export class BlogController {
     type: String,
     description: '語言篩選（zh 或 en）',
   })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    enum: [
+      'id',
+      'zh_title',
+      'en_title',
+      'category',
+      'status',
+      'createdAt',
+      'updatedAt',
+    ],
+    description: '排序欄位（預設 createdAt）',
+  })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    enum: ['asc', 'desc'],
+    description: '排序方向（預設 desc）',
+  })
   @ApiResponse({
     status: 200,
     description: '獲取部落格列表成功',
@@ -192,6 +212,8 @@ export class BlogController {
       query: query.query,
       status: query.status,
       language: query.language,
+      sortBy: query.sortBy,
+      sortOrder: query.sortOrder,
     };
     return await this.blogService.findAllByAdmin(params);
   }

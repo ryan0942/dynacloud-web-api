@@ -1,3 +1,9 @@
+> ⚠️ **migration 歷史不完整**（2026-11-23 發現）：`prisma/migrations/` 少了後來直接改 DB 的變更（`Banner`、`CompanyInfo` 的 `zh_*`/`en_*`、`showInZh`/`showInEn`、`PrivacyPolicy` 表）。補上 baseline migration 之前：
+> - 用下面的 `migrate deploy` 初始化空的 DB，會得到錯的結構。新環境請用 monorepo 根目錄的 `data.sql`。
+> - 不要執行 `prisma migrate dev`、`prisma db push`。
+>
+> 詳見 monorepo 的 `todo.md` #11。
+
 ## 初始化資料庫
 ### step1 初始化 Prisma 並同步 Schema
 ```shell
@@ -83,6 +89,7 @@ docker push asia-east1-docker.pkg.dev/dynacloud/web/api:<tag>
 - tag 是 commit hash 的前 12 碼。api 的 image 兩個環境共用，build 一次就夠了。
 - 同一個 commit 重新 build 會覆蓋 registry 上同名的 tag。
 - 完整步驟（上線、驗證、還原）見 monorepo 的 `deploy/production/DEPLOY.md`、`deploy/staging/README.md`。
+- **image 啟動時不會跑 Prisma migration**（`CMD` 是 `npm run start:prod`，也就是 `node dist/src/main`）。commit 裡有新的 `prisma/migrations/*` 時，部署前要另外套用，見 `deploy/production/DEPLOY.md` 的「DB schema 變更」。
 
 ### 手動 build（沒有 monorepo 的腳本時）
 
@@ -106,6 +113,8 @@ VM 是 amd64，所以一定要加 `--platform linux/amd64`（尤其是在 Apple 
 | `ALLOW_ORIGIN` | CORS，沒有設定時是 `*` |
 | `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`SMTP_FROM`、`CONTACT_NOTIFY_EMAIL` | 聯絡表單的通知信，沒有設定就不會寄信 |
 | `THROTTLE_TRUSTED_IPS`、`TRUST_PROXY_HOPS` | 限流設定，見 `src/common/utils/throttle.ts` |
+| `SWAGGER_ENABLED` | 設成 `true` 才開啟 Swagger（`/api-docs`）。本機、staging 設 `true`；production 不設定（關閉） |
+| `LOGIN_MAX_FAILURES`、`LOGIN_LOCK_MINUTES` | 登入鎖定：同一帳號連續失敗幾次就鎖幾分鐘，預設 5 次、15 分鐘，見 `src/auth/login-attempts.service.ts`。兩個環境的 compose 都沒有設定（用預設值） |
 
 新增環境變數時，staging 和 production 的 compose 都要一起加，並更新 `env.example`。production 的 compose 只存在 VM 上（`/var/www/docker-compose.yml`），monorepo 的 `deploy/production/docker-compose.yml` 是它的副本，兩邊都要改。
 

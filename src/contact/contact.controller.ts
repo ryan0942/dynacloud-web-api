@@ -64,7 +64,7 @@ export class ContactController {
     summary: 'CT-02 管理員取得所有聯絡表單',
   })
   @ApiQuery({ name: 'page', required: false, type: Number, description: '頁碼' })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: '每頁數量' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: '每頁數量（預設 25，最多 100）' })
   @ApiQuery({ name: 'query', required: false, type: String, description: '搜索關鍵字（搜索 name, email, phone, message）' })
   @ApiResponse({
     status: 200,

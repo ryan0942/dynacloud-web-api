@@ -3,8 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Status } from '@prisma/client';
+import { Prisma, Status } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
+import { pageLimit } from '../common/utils/pagination';
+import { adminOrderBy, AdminSortFields } from '../common/utils/sort';
 import { isPubliclyVisible } from '../common/utils/public-visibility';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
@@ -24,6 +26,10 @@ export interface FindAllByAdminParams {
   query?: string;
   status?: Status;
   language?: string;
+  /** 排序欄位，可用值見 ADMIN_SORT_FIELDS */
+  sortBy?: string;
+  /** asc / desc（預設 desc） */
+  sortOrder?: string;
 }
 
 export interface PaginationInfo {
@@ -37,6 +43,18 @@ export interface PaginatedServiceResult {
   data: any[];
   pagination: PaginationInfo;
 }
+
+/** 後台列表可排序的欄位（對應 admin 列表 sortable 的欄位） */
+const ADMIN_SORT_FIELDS: AdminSortFields<Prisma.ServiceOrderByWithRelationInput> =
+  {
+    id: (order) => ({ id: order }),
+    zh_title: (order) => ({ zh_title: order }),
+    en_title: (order) => ({ en_title: order }),
+    category: (order) => ({ category: { zh_name: order } }),
+    status: (order) => ({ status: order }),
+    createdAt: (order) => ({ createdAt: order }),
+    updatedAt: (order) => ({ updatedAt: order }),
+  };
 
 @Injectable()
 export class ServiceService {
@@ -145,7 +163,7 @@ export class ServiceService {
   // 獲取所有產品服務（用戶端，語系轉換，帶分頁和搜索）
   async findAll(params: FindAllServiceParams): Promise<PaginatedServiceResult> {
     const page = params.page && params.page > 0 ? params.page : 1;
-    const limit = params.limit && params.limit > 0 ? params.limit : 25;
+    const limit = pageLimit(params.limit);
     const skip = (page - 1) * limit;
     const language = params.language || 'en';
     const isZh = language === 'zh' || language === 'zh-TW' || language === 'zh-CN';
@@ -208,7 +226,7 @@ export class ServiceService {
   // 管理員獲取所有產品服務（不進行語系轉換，返回完整數據但不包含 content）
   async findAllByAdmin(params: FindAllByAdminParams): Promise<PaginatedServiceResult> {
     const page = params.page && params.page > 0 ? params.page : 1;
-    const limit = params.limit && params.limit > 0 ? params.limit : 25;
+    const limit = pageLimit(params.limit);
     const skip = (page - 1) * limit;
 
     // 構建查詢條件
@@ -272,9 +290,7 @@ export class ServiceService {
         createdAt: true,
         updatedAt: true,
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: adminOrderBy(ADMIN_SORT_FIELDS, params.sortBy, params.sortOrder),
     });
 
     // 計算是否有下一頁

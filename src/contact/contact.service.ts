@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { pageLimit } from '../common/utils/pagination';
 import { CreateContactDto } from './dto/create-contact.dto';
 import { MailService } from '../mail/mail.service';
 
@@ -47,7 +48,7 @@ export class ContactService {
   // 獲取所有聯絡表單（管理員用，帶分頁和搜索）
   async findAll(params: FindAllContactParams): Promise<PaginatedContactResult> {
     const page = params.page && params.page > 0 ? params.page : 1;
-    const limit = params.limit && params.limit > 0 ? params.limit : 25;
+    const limit = pageLimit(params.limit);
     const skip = (page - 1) * limit;
 
     // 構建查詢條件

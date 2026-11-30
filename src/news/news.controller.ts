@@ -84,7 +84,7 @@ export class NewsController {
     summary: 'NE-02-U 取得所有新聞',
   })
   @ApiQuery({ name: 'page', required: false, type: Number, description: '頁碼' })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: '每頁數量' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: '每頁數量（預設 25，最多 100）' })
   @ApiQuery({ name: 'categoryId', required: false, type: String, description: '分類 ID' })
   @ApiQuery({ name: 'query', required: false, type: String, description: '搜索關鍵字' })
   @ApiResponse({
@@ -128,6 +128,28 @@ export class NewsController {
   @ApiQuery({ name: 'query', required: false, type: String })
   @ApiQuery({ name: 'status', required: false, enum: ['Active', 'Draft', 'Closed'] })
   @ApiQuery({ name: 'language', required: false, type: String, description: '語言篩選（zh 或 en）' })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    enum: [
+      'id',
+      'zh_title',
+      'en_title',
+      'category',
+      'status',
+      'createdAt',
+      'updatedAt',
+      'startDateTime',
+      'endDateTime',
+    ],
+    description: '排序欄位（預設 createdAt）',
+  })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    enum: ['asc', 'desc'],
+    description: '排序方向（預設 desc）',
+  })
   @ApiResponse({
     status: 200,
     description: '獲取新聞列表成功',
@@ -143,6 +165,8 @@ export class NewsController {
       query: query.query,
       status: query.status,
       language: query.language,
+      sortBy: query.sortBy,
+      sortOrder: query.sortOrder,
     };
     return await this.newsService.findAllByAdmin(params);
   }
