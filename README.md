@@ -107,10 +107,9 @@ VM 是 amd64，所以一定要加 `--platform linux/amd64`（尤其是在 Apple 
 | 變數 | 說明 |
 |---|---|
 | `DATABASE_URL` | `mysql://user:password@db:3306/dynacloud` |
-| `JWT_SECRET` | 必須設定。沒設定時啟動不會報錯：驗證 token 的程式會改用寫死的預設值（`jwt.strategy.ts`），很危險 |
-| `GCS_BUCKET`、`GCP_PROJECT_ID` | 上傳用的 bucket。認證用 VM service account 的 ADC，不需要金鑰檔 |
+| `JWT_SECRET` | 必須設定，沒設定（或是空字串）時 api 啟動會失敗（`src/auth/jwt-secret.ts`）。不要和後台的 `NEXTAUTH_SECRET` 用同一個值 |
+| `GCS_BUCKET`、`GCP_PROJECT_ID` | 上傳用的 bucket。認證用 VM service account 的 ADC，不需要金鑰檔。上傳的類型與大小限制見 `src/upload/upload-file-types.ts` |
 | `PORT` | 容器內的 port，compose 設為 `4000` |
-| `ALLOW_ORIGIN` | CORS，沒有設定時是 `*` |
 | `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`SMTP_FROM`、`CONTACT_NOTIFY_EMAIL` | 聯絡表單的通知信，沒有設定就不會寄信 |
 | `THROTTLE_TRUSTED_IPS`、`TRUST_PROXY_HOPS` | 限流設定，見 `src/common/utils/throttle.ts` |
 | `SWAGGER_ENABLED` | 設成 `true` 才開啟 Swagger（`/api-docs`）。本機、staging 設 `true`；production 不設定（關閉） |

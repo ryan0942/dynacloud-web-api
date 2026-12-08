@@ -24,8 +24,10 @@ export class GcsStorageService {
     fileName: string;
     buffer: Buffer;
     contentType?: string;
+    /** 例如 SVG 設 'attachment'：直接打開網址會變成下載，不會在瀏覽器裡執行 */
+    contentDisposition?: string;
   }): Promise<string> {
-    const { fileName, buffer, contentType } = params;
+    const { fileName, buffer, contentType, contentDisposition } = params;
 
     const bucket = this.storage.bucket(this.bucketName);
     const file = bucket.file(fileName);
@@ -35,6 +37,7 @@ export class GcsStorageService {
       contentType,
       metadata: {
         cacheControl: 'public, max-age=31536000',
+        ...(contentDisposition && { contentDisposition }),
       },
     });
 

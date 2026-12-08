@@ -3,13 +3,12 @@ import { UploadController } from './upload.controller';
 import { GcsModule } from '../../gcs/gcs.module';
 import { MulterModule } from '@nestjs/platform-express';
 import { PassportModule } from '@nestjs/passport';
-import { memoryStorage } from 'multer';
+import { FileUploadService } from './upload.service';
 
 @Module({
   imports: [
-    MulterModule.register({
-      storage: memoryStorage(), // 使用記憶體儲存以獲取 buffer
-    }),
+    // 記憶體儲存、大小與類型限制都在 FileUploadService
+    MulterModule.registerAsync({ useClass: FileUploadService }),
     GcsModule,
     PassportModule,
   ],

@@ -86,12 +86,9 @@ async function bootstrap() {
   // 設定全域例外過濾器（用於錯誤回應）
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  app.enableCors({
-    origin: process.env.ALLOW_ORIGIN || '*',
-    methods: 'GET,HEAD,PUT,POST,DELETE',
-    allowedHeaders: 'Content-Type,Authorization',
-    credentials: true,
-  });
+  // 不開 CORS：瀏覽器不會直接呼叫 API，前台（actions/* → serverFetcher）和後台（customFetch）都是在
+  // Next.js 的 server 端呼叫，不受 CORS 限制。原本的 origin '*' + credentials 沒有作用，只會被掃描工具報出來。
+  // 之後如果真的要讓瀏覽器直接呼叫，再加回 enableCors 並明確列出允許的網域（todo.md 低風險）
 
   // Swagger 預設關閉，避免 production 公開 API 文件；本機、staging 設 SWAGGER_ENABLED=true 才開啟
   const swaggerEnabled = process.env.SWAGGER_ENABLED === 'true';
