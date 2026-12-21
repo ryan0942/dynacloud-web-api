@@ -1,5 +1,5 @@
 > ⚠️ **migration 歷史不完整**（2026-11-23 發現）：`prisma/migrations/` 少了後來直接改 DB 的變更（`Banner`、`CompanyInfo` 的 `zh_*`/`en_*`、`showInZh`/`showInEn`、`PrivacyPolicy` 表）。補上 baseline migration 之前：
-> - 用下面的 `migrate deploy` 初始化空的 DB，會得到錯的結構。新環境請用 monorepo 根目錄的 `data.sql`。
+> - 用下面的 `migrate deploy` 初始化空的 DB，會得到錯的結構。新環境請匯入 DB dump：production 用正式環境最新的 dump（`mariadb-dump --single-transaction --routines --triggers`），本機和測試環境可以用 monorepo 根目錄的 `data.sql`。
 > - 不要執行 `prisma migrate dev`、`prisma db push`。
 >
 > 詳見 monorepo 的 `todo.md` #11。
@@ -111,11 +111,12 @@ VM 是 amd64，所以一定要加 `--platform linux/amd64`（尤其是在 Apple 
 | `GCS_BUCKET`、`GCP_PROJECT_ID` | 上傳用的 bucket。認證用 VM service account 的 ADC，不需要金鑰檔。上傳的類型與大小限制見 `src/upload/upload-file-types.ts` |
 | `PORT` | 容器內的 port，compose 設為 `4000` |
 | `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`SMTP_FROM`、`CONTACT_NOTIFY_EMAIL` | 聯絡表單的通知信，沒有設定就不會寄信 |
+| `RECAPTCHA_SECRET_KEY` | 必須設定，沒設定（或是空字串）時 api 啟動會失敗。聯絡表單 reCAPTCHA 的 secret key，和前台的 site key 成對，見 `src/recaptcha/recaptcha.service.ts`。本機、staging 用 Google 公開的測試 secret `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe`（任何 token 都會通過） |
 | `THROTTLE_TRUSTED_IPS`、`TRUST_PROXY_HOPS` | 限流設定，見 `src/common/utils/throttle.ts` |
 | `SWAGGER_ENABLED` | 設成 `true` 才開啟 Swagger（`/api-docs`）。本機、staging 設 `true`；production 不設定（關閉） |
 | `LOGIN_MAX_FAILURES`、`LOGIN_LOCK_MINUTES` | 登入鎖定：同一帳號連續失敗幾次就鎖幾分鐘，預設 5 次、15 分鐘，見 `src/auth/login-attempts.service.ts`。兩個環境的 compose 都沒有設定（用預設值） |
 
-新增環境變數時，staging 和 production 的 compose 都要一起加，並更新 `env.example`。production 的 compose 只存在 VM 上（`/var/www/docker-compose.yml`），monorepo 的 `deploy/production/docker-compose.yml` 是它的副本，兩邊都要改。
+新增環境變數時，staging 和 production 的 compose 都要一起加，並更新 `env.example`。production 的 compose 就是 monorepo 的 `deploy/production/docker-compose.yml`（2026-12-09 起和 VM 上的 `/var/www/docker-compose.yml` 完全相同）：改這份再傳到 VM；值是 secret 的話寫成 `${變數}`，值放在 VM 的 `/var/www/.env`，並更新 `deploy/production/env.example`。做法見 `deploy/production/DEPLOY.md` 的「改 compose 設定」。
 
 ### build 完之後確認 image 裡沒有 secret
 

@@ -20,8 +20,9 @@ import {
 } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
+import { RecaptchaService } from '../recaptcha/recaptcha.service';
 import { ContactService, FindAllContactParams } from './contact.service';
-import { CreateContactDto } from './dto/create-contact.dto';
+import { SubmitContactDto } from './dto/submit-contact.dto';
 import {
   ContactListResponseDto,
   ContactResponseDto,
@@ -31,7 +32,10 @@ import {
 @Controller('contact')
 @UseGuards(ThrottlerGuard)
 export class ContactController {
-  constructor(private readonly contactService: ContactService) {}
+  constructor(
+    private readonly contactService: ContactService,
+    private readonly recaptchaService: RecaptchaService,
+  ) {}
 
   /**
    * [CT-01-U] 提交聯絡表單（公開接口）
@@ -39,16 +43,30 @@ export class ContactController {
   @Post()
   @ApiOperation({
     summary: 'CT-01-U 提交聯絡表單',
+    description:
+      '要帶前台 reCAPTCHA 取得的 recaptchaToken，由 API 向 Google 驗證，通過才寫入、寄通知信',
   })
-  @ApiBody({ type: CreateContactDto })
+  @ApiBody({ type: SubmitContactDto })
   @ApiResponse({
     status: 201,
     description: '聯絡表單提交成功',
     type: ContactResponseDto,
   })
+  @ApiResponse({
+    status: 400,
+    description: '欄位格式錯誤，或 reCAPTCHA 驗證失敗',
+  })
+  @ApiResponse({
+    status: 503,
+    description: '暫時無法驗證 reCAPTCHA（連不到 Google，或 secret 設定有誤）',
+  })
   @ResponseMessage('聯絡表單提交成功')
-  async create(@Body() createContactDto: CreateContactDto) {
-    return await this.contactService.create(createContactDto);
+  async create(@Body() submitContactDto: SubmitContactDto) {
+    // token 不存進 DB：Contact 沒有這個欄位，整包交給 Prisma 會出錯
+    const { recaptchaToken, ...contact } = submitContactDto;
+    // 先驗證，不通過就丟 400／503，不會寫入、不會寄信
+    await this.recaptchaService.verify(recaptchaToken);
+    return await this.contactService.create(contact);
   }
 
   /**
