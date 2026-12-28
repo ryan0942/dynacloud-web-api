@@ -22,6 +22,7 @@ import { CompanyInfoModule } from './company-info/company-info.module';
 import { AboutModule } from './about/about.module';
 import { ContactModule } from './contact/contact.module';
 import { PrivacyPolicyModule } from './privacy-policy/privacy-policy.module';
+import { FrontCacheModule } from './front-cache/front-cache.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { PrivacyPolicyModule } from './privacy-policy/privacy-policy.module';
     AboutModule,
     ContactModule,
     PrivacyPolicyModule,
+    FrontCacheModule,
   ],
   providers: [PrismaService],
 })
