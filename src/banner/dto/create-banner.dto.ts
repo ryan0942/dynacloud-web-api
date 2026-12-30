@@ -8,6 +8,7 @@ import {
   IsString,
   ValidateIf,
 } from 'class-validator';
+import { IsHttpUrl } from '@/src/common/validators/is-http-url';
 import { BannerType } from '@/types/common/status';
 
 export class CreateBannerDto {
@@ -49,7 +50,7 @@ export class CreateBannerDto {
     description: '中文版 Banner 點擊連結（非必填）',
     required: false,
   })
-  @IsString()
+  @IsHttpUrl()
   @IsOptional()
   zh_link?: string;
 
@@ -75,7 +76,7 @@ export class CreateBannerDto {
     description: '英文版 Banner 點擊連結（非必填）',
     required: false,
   })
-  @IsString()
+  @IsHttpUrl()
   @IsOptional()
   en_link?: string;
 

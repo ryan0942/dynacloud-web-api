@@ -6,7 +6,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
-import { getJwtSecret } from './jwt-secret';
+import { getJwtSecret, JWT_ALGORITHM } from './jwt-secret';
 import { PrismaService } from '../prisma.service';
 import { LoginAttemptsService } from './login-attempts.service';
 
@@ -21,7 +21,7 @@ import { LoginAttemptsService } from './login-attempts.service';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: getJwtSecret(config),
-        signOptions: { expiresIn: '1d' },
+        signOptions: { expiresIn: '1d', algorithm: JWT_ALGORITHM },
       }),
     }),
   ],

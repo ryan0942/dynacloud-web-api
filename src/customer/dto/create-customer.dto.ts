@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUrl } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
+import { IsHttpUrl } from '@/src/common/validators/is-http-url';
 
 export class CreateCustomerDto {
   @ApiProperty({
@@ -21,7 +22,7 @@ export class CreateCustomerDto {
     description: '客戶網址',
     required: false,
   })
-  @IsUrl()
+  @IsHttpUrl()
   @IsOptional()
   url?: string;
 }
